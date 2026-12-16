@@ -2,7 +2,7 @@
 
 **An AI data analyst for an online marketplace.** Ask a business question in plain English, and the agent writes SQL, runs it on a clean, tested warehouse, draws a chart and explains the answer, always showing the SQL it used.
 
-> Status: in progress (Phase 0 of 8). Demo link, results and diagrams will be added as each phase ships.
+> Status: in progress (Phase 1 of 8 done: raw data loaded). Demo link, results and diagrams will be added as each phase ships.
 
 ## The business problem
 
@@ -27,7 +27,9 @@ You need [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/ge
 git clone https://github.com/leev75/ask-khelil.git
 cd ask-khelil
 uv sync                                     # install Python packages
-uv run python ingestion/download_data.py    # download the Olist data (about 45 MB)
+uv run python ingestion/download_data.py    # download the Olist data (about 43 MB)
+uv run python ingestion/ingest_csv.py       # load the 9 CSVs into data/warehouse.duckdb
+uv run python ingestion/ingest_fx.py        # load daily BRL to USD rates
 uv run pytest                               # run the tests
 ```
 
