@@ -5,9 +5,10 @@ A one-minute animated walkthrough of the Ask Khelil data pipeline, written in Py
 | File | What it is |
 | --- | --- |
 | `pipeline.py` | The animation source: `PipelineVideo` (full video) and `PipelineLoop` (README banner) |
-| `ask_khelil_pipeline.mp4` | Rendered video, 1920x1080, 30 fps, about 61 seconds |
+| `ask_khelil_pipeline.mp4` | Rendered video with voiceover, 1920x1080, 30 fps, about 61 seconds |
 | `pipeline.gif` | Seamless 4-second loop used at the top of the main README |
-| `voiceover.md` | Optional voiceover script and captions, timed to the video |
+| `voiceover.py` | Makes the voiceover track with Kokoro, a free voice that runs on your computer |
+| `voiceover.md` | The voiceover lines with timings, for captions or to record your own voice |
 
 ## What the video shows
 
@@ -39,6 +40,13 @@ uv run --with manim manim -r 1200,360 --fps 20 docs/animation/pipeline.py Pipeli
 ffmpeg -i media/videos/pipeline/360p20/PipelineLoop.mp4 \
   -vf "trim=end_frame=80,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle" \
   -loop 0 docs/animation/pipeline.gif
+```
+
+To add the voiceover, run `voiceover.py` (instructions at the top of the file), then:
+
+```bash
+ffmpeg -i docs/animation/ask_khelil_pipeline.mp4 -i voiceover.wav -map 0:v -map 1:a -c:v copy \
+  -af "loudnorm=I=-16:TP=-1.5" -ac 2 -c:a aac -b:a 160k -shortest -movflags +faststart with_voice.mp4
 ```
 
 Manim writes its output to `media/` (ignored by git). Copy the finished files into this folder.
