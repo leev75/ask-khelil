@@ -1,0 +1,43 @@
+# Pipeline animation
+
+A one-minute animated walkthrough of the Ask Khelil data pipeline, written in Python with [Manim](https://www.manim.community/) (free and open source). Everything on screen is drawn from code, so the video can be re-rendered whenever a new phase lands.
+
+| File | What it is |
+| --- | --- |
+| `pipeline.py` | The animation source: `PipelineVideo` (full video) and `PipelineLoop` (README banner) |
+| `ask_khelil_pipeline.mp4` | Rendered video, 1920x1080, 60 fps, about 61 seconds |
+| `pipeline.gif` | Seamless 4-second loop used at the top of the main README |
+| `voiceover.md` | Optional voiceover script and captions, timed to the video |
+
+## What the video shows
+
+1. **Title** (0:00): Ask Khelil, and the four stages of the project.
+2. **Phase 1, ingestion** (0:06): 9 Olist CSV files and the Frankfurter BRL to USD API load into DuckDB's `raw` schema; 99,441 orders. Full refresh is idempotent; FX loads only new dates.
+3. **Phase 2, dbt** (0:17): raw, staging, intermediate and marts layers, then the star schema and the 84 builds and tests passing. Then one finding: late orders average 2.27 stars against 4.29 for on-time orders.
+4. **Phase 3, orchestration** (0:35): the Prefect flow (download, load CSVs, load FX, dbt build, export) inside `docker compose up`, running daily at 06:00 UTC, with a retry on the FX step.
+5. **Next** (0:49): a teaser of the AI agent turning a question into SQL.
+6. **End card** (0:57): repo link and stack.
+
+## Render it yourself
+
+Manim needs [FFmpeg](https://ffmpeg.org/) and, on Linux, the Pango headers (`sudo apt install libpango1.0-dev pkg-config`). On macOS and Windows the Manim install guide covers it. No LaTeX is needed. Run from the repo root:
+
+```bash
+# full video, 1080p 60 fps (about 1.5 minutes to render)
+uv run --with manim manim -qh docs/animation/pipeline.py PipelineVideo
+
+# quick low-quality preview while editing
+uv run --with manim manim -ql docs/animation/pipeline.py PipelineVideo
+
+# README loop, then turn its first 4 seconds into a GIF
+uv run --with manim manim -r 1200,360 --fps 20 docs/animation/pipeline.py PipelineLoop
+ffmpeg -i media/videos/pipeline/360p20/PipelineLoop.mp4 \
+  -vf "trim=end_frame=80,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle" \
+  -loop 0 docs/animation/pipeline.gif
+```
+
+Manim writes its output to `media/` (ignored by git). Copy the finished files into this folder.
+
+## Adding a phase
+
+Each section of the video is one method on `PipelineVideo` (`ingestion`, `dbt_layers`, `orchestration`, `teaser`). When the agent ships, replace `teaser` with an `agent` method and add a new one for the evals or the app, then add it to `construct`. Colours and helpers (`card`, `cylinder`, `phase_header`, `flow_dots`) are at the top of the file.
