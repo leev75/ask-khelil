@@ -5,7 +5,7 @@ A one-minute animated walkthrough of the Ask Khelil data pipeline, written in Py
 | File | What it is |
 | --- | --- |
 | `pipeline.py` | The animation source: `PipelineVideo` (full video) and `PipelineLoop` (README banner) |
-| `ask_khelil_pipeline.mp4` | Rendered video, 1920x1080, 60 fps, about 61 seconds |
+| `ask_khelil_pipeline.mp4` | Rendered video, 1920x1080, 30 fps, about 61 seconds |
 | `pipeline.gif` | Seamless 4-second loop used at the top of the main README |
 | `voiceover.md` | Optional voiceover script and captions, timed to the video |
 
@@ -25,6 +25,11 @@ Manim needs [FFmpeg](https://ffmpeg.org/) and, on Linux, the Pango headers (`sud
 ```bash
 # full video, 1080p 60 fps (about 1.5 minutes to render)
 uv run --with manim manim -qh docs/animation/pipeline.py PipelineVideo
+
+# re-encode so every player can open it (Windows players can show a green screen otherwise)
+ffmpeg -i media/videos/pipeline/1080p60/PipelineVideo.mp4 -vf "fps=30,format=yuv420p" \
+  -c:v libx264 -profile:v main -level 4.0 -crf 20 -color_primaries bt709 -color_trc bt709 \
+  -colorspace bt709 -color_range tv -movflags +faststart -an docs/animation/ask_khelil_pipeline.mp4
 
 # quick low-quality preview while editing
 uv run --with manim manim -ql docs/animation/pipeline.py PipelineVideo
