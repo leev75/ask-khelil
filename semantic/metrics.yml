@@ -1,0 +1,6 @@
+# Business glossary the agent reads. Filled in during Phase 2.
+metrics:
+  - name: revenue
+    definition: Item price plus freight, for delivered orders only.
+  - name: late_delivery
+    definition: An order delivered after its estimated delivery date.
