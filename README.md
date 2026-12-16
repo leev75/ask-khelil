@@ -2,7 +2,7 @@
 
 **An AI data analyst for an online marketplace.** Ask a business question in plain English, and the agent writes SQL, runs it on a clean, tested warehouse, draws a chart and explains the answer, always showing the SQL it used.
 
-> Status: in progress (Phase 1 of 8 done: raw data loaded). Demo link, results and diagrams will be added as each phase ships.
+> Status: in progress. Phases 0 to 2 done: raw data loaded, cleaned and modelled with dbt (20 models, 64 data tests passing). Demo link, results and diagrams will be added as each phase ships.
 
 ## The business problem
 
@@ -30,10 +30,23 @@ uv sync                                     # install Python packages
 uv run python ingestion/download_data.py    # download the Olist data (about 43 MB)
 uv run python ingestion/ingest_csv.py       # load the 9 CSVs into data/warehouse.duckdb
 uv run python ingestion/ingest_fx.py        # load daily BRL to USD rates
+uv run dbt build --project-dir dbt/ask_khelil --profiles-dir dbt/ask_khelil   # clean, model and test
 uv run pytest                               # run the tests
 ```
 
 Copy `.env.example` to `.env` and add your free API keys when you reach the agent phase. On macOS or Linux, `make setup`, `make test` and the other `make` targets do the same steps.
+
+## The warehouse
+
+dbt builds three layers on top of the raw data:
+
+| Layer | What it does | Models |
+| --- | --- | --- |
+| `staging` (views) | clean names, real types, English categories, no duplicates | one `stg_` model per source |
+| `intermediate` (views) | business rules: revenue in USD, delivery lateness, repeat customers, daily FX with weekends filled | `int_fx_daily`, `int_order_revenue`, `int_order_delivery`, `int_customer_orders`, `int_order_reviews` |
+| `marts` (tables) | star schema the agent reads | `fct_orders`, `fct_order_items`, `dim_customers`, `dim_sellers`, `dim_products`, `dim_date` |
+
+Every mart column is documented, and 64 data tests (unique keys, valid relationships, accepted values, no negative revenue, every order day has an exchange rate, order and line totals agree) run on every build. A first finding: delivered orders that arrive late average **2.27 stars**, against **4.29** for on-time orders.
 
 ## Repo layout
 

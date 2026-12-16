@@ -1,0 +1,220 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      One row per order: what was bought, revenue in BRL and USD, delivery time,
+      lateness and review score. The main table for business questions.
+    columns:
+      - name: order_id
+        description: Unique order identifier.
+        data_tests: [unique, not_null]
+      - name: customer_key
+        description: The real customer who placed the order. Joins to dim_customers.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_key
+      - name: order_date
+        description: Day the order was placed. Joins to dim_date.date.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date
+      - name: ordered_at
+        description: Exact date and time the order was placed.
+      - name: status
+        description: >
+          Order status: delivered, shipped, canceled, unavailable, invoiced,
+          processing, created or approved. Most revenue questions should use delivered orders only.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [created, approved, invoiced, processing, shipped, delivered, canceled, unavailable]
+      - name: items_count
+        description: Number of product lines in the order (0 for some canceled or unavailable orders).
+      - name: sellers_count
+        description: Number of different sellers in the order.
+      - name: items_brl
+        description: Sum of item prices, in Brazilian reais (BRL).
+      - name: freight_brl
+        description: Sum of shipping costs, in BRL.
+      - name: revenue_brl
+        description: Order revenue = items_brl + freight_brl, in BRL.
+        data_tests: [not_null]
+      - name: revenue_usd
+        description: Order revenue converted to US dollars at the order day's exchange rate.
+        data_tests: [not_null]
+      - name: brl_to_usd
+        description: Exchange rate used (US dollars per 1 BRL) on the order day.
+      - name: payment_brl
+        description: Total amount paid by the customer, in BRL (can differ slightly from revenue).
+      - name: main_payment_type
+        description: The payment type that covered most of the order (credit_card, boleto, voucher, debit_card).
+      - name: installments
+        description: Number of installments chosen for the payment.
+      - name: delivered_at
+        description: When the customer received the order. Empty if not delivered.
+      - name: estimated_delivery_date
+        description: The delivery date promised to the customer at purchase.
+      - name: delivery_days
+        description: Days from purchase to delivery (one decimal). Empty if not delivered.
+      - name: is_late
+        description: True when delivered on a later day than the estimated date. Empty if not delivered.
+      - name: days_late
+        description: How many days after the estimate it arrived (0 if on time).
+      - name: review_score
+        description: Customer review score, 1 (worst) to 5 (best). Empty if no review.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: has_comment
+        description: True when the review includes a written comment.
+      - name: customer_order_number
+        description: 1 for the customer's first order, 2 for their second, and so on.
+      - name: is_first_order
+        description: True when this is the customer's first order.
+
+  - name: fct_order_items
+    description: One row per product line in an order, with product, seller and revenue.
+    columns:
+      - name: order_item_key
+        description: Unique line identifier (order_id plus the line number).
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: The order this line belongs to. Joins to fct_orders.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: item_seq
+        description: Line number within the order (1, 2, 3...).
+      - name: product_key
+        description: The product sold. Joins to dim_products.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_key
+      - name: seller_key
+        description: The seller who sold it. Joins to dim_sellers.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_key
+      - name: customer_key
+        description: The real customer. Joins to dim_customers.
+      - name: order_date
+        description: Day the order was placed. Joins to dim_date.date.
+      - name: status
+        description: Status of the order this line belongs to.
+      - name: price_brl
+        description: Item price in BRL.
+      - name: freight_brl
+        description: Shipping cost for this line in BRL.
+      - name: revenue_brl
+        description: price_brl + freight_brl.
+      - name: revenue_usd
+        description: Line revenue in US dollars at the order day's rate.
+        data_tests: [not_null]
+
+  - name: dim_customers
+    description: One row per real customer (customer_unique_id).
+    columns:
+      - name: customer_key
+        description: Unique customer identifier.
+        data_tests: [unique, not_null]
+      - name: city
+        description: City of the customer's latest order (lower case).
+      - name: state
+        description: Two-letter Brazilian state code, e.g. SP (Sao Paulo), RJ (Rio de Janeiro).
+      - name: latitude
+        description: Approximate latitude of the customer's zip code area.
+      - name: longitude
+        description: Approximate longitude of the customer's zip code area.
+      - name: first_order_date
+        description: Date of the customer's first order.
+      - name: last_order_date
+        description: Date of the customer's latest order.
+      - name: total_orders
+        description: Number of orders the customer has placed.
+      - name: is_repeat
+        description: True when the customer has placed more than one order.
+
+  - name: dim_sellers
+    description: One row per seller.
+    columns:
+      - name: seller_key
+        description: Unique seller identifier.
+        data_tests: [unique, not_null]
+      - name: city
+        description: Seller city (lower case).
+      - name: state
+        description: Two-letter Brazilian state code of the seller.
+      - name: latitude
+        description: Approximate latitude of the seller's zip code area.
+      - name: longitude
+        description: Approximate longitude of the seller's zip code area.
+      - name: first_sale_date
+        description: Date of the seller's first sale.
+      - name: last_sale_date
+        description: Date of the seller's latest sale.
+      - name: items_sold
+        description: Number of order lines the seller has sold.
+
+  - name: dim_products
+    description: One row per product.
+    columns:
+      - name: product_key
+        description: Unique product identifier.
+        data_tests: [unique, not_null]
+      - name: category
+        description: Product category in English, e.g. bed_bath_table, health_beauty. 'unknown' when missing.
+        data_tests: [not_null]
+      - name: category_pt
+        description: Original Portuguese category name.
+      - name: photos_qty
+        description: Number of product photos in the listing.
+      - name: weight_g
+        description: Product weight in grams.
+      - name: length_cm
+        description: Package length in cm.
+      - name: height_cm
+        description: Package height in cm.
+      - name: width_cm
+        description: Package width in cm.
+
+  - name: dim_date
+    description: One row per calendar day from 2016-01-01 to 2018-12-31.
+    columns:
+      - name: date
+        description: The calendar day.
+        data_tests: [unique, not_null]
+      - name: year
+        description: Calendar year.
+      - name: quarter
+        description: Quarter of the year, 1 to 4.
+      - name: month
+        description: Month number, 1 to 12.
+      - name: month_name
+        description: Month name, e.g. January.
+      - name: year_month
+        description: Year and month as text, e.g. 2017-11. Handy for monthly trends.
+      - name: week_of_year
+        description: ISO week number.
+      - name: day_of_week
+        description: 1 = Monday to 7 = Sunday.
+      - name: day_name
+        description: Day name, e.g. Monday.
+      - name: is_weekend
+        description: True on Saturday and Sunday.

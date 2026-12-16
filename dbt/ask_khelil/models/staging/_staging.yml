@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: One row per order, with clear names and real timestamps.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [created, approved, invoiced, processing, shipped, delivered, canceled, unavailable]
+      - name: ordered_at
+        data_tests: [not_null]
+
+  - name: stg_order_items
+    description: One row per product line in an order.
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: price_brl
+        data_tests: [not_null]
+
+  - name: stg_order_payments
+    description: One row per payment of an order (an order can be paid in several parts).
+
+  - name: stg_order_reviews
+    description: One row per (review, order) pair.
+    columns:
+      - name: review_key
+        data_tests: [unique, not_null]
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: stg_customers
+    description: One row per customer_id (one per order). customer_unique_id is the real person.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: customer_unique_id
+        data_tests: [not_null]
+
+  - name: stg_sellers
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
+
+  - name: stg_products
+    description: Products with English category names ('unknown' when missing).
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests: [not_null]
+
+  - name: stg_geolocation
+    description: One average map point per zip code prefix.
+    columns:
+      - name: zip_code_prefix
+        data_tests: [unique, not_null]
+
+  - name: stg_fx_rates
+    columns:
+      - name: rate_date
+        data_tests: [unique, not_null]

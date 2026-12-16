@@ -8,4 +8,16 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - run: uv sync
       - run: uv run ruff check .
-      - run: uv run pytest || [ $? -eq 5 ]   # exit code 5 = no tests collected yet
+      - run: uv run pytest
+
+  pipeline:
+    # Downloads the real data, loads it and runs every dbt model and test.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run python ingestion/download_data.py
+      - run: uv run python ingestion/ingest_csv.py
+      - run: uv run python ingestion/ingest_fx.py
+      - run: uv run dbt build --project-dir dbt/ask_khelil --profiles-dir dbt/ask_khelil

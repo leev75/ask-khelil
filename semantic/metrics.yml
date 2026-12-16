@@ -1,6 +1,31 @@
-# Business glossary the agent reads. Filled in during Phase 2.
+# Business glossary the agent reads. Each metric says how to compute it on the marts.
 metrics:
   - name: revenue
-    definition: Item price plus freight, for delivered orders only.
-  - name: late_delivery
-    definition: An order delivered after its estimated delivery date.
+    definition: Item prices plus freight. Count delivered orders only unless the question says otherwise.
+    sql: sum(revenue_brl)  # or revenue_usd for US dollars
+    table: marts.fct_orders
+    filter: status = 'delivered'
+  - name: late_delivery_rate
+    definition: Share of delivered orders that arrived on a later day than the estimated date.
+    sql: avg(case when is_late then 1.0 else 0.0 end)
+    table: marts.fct_orders
+    filter: status = 'delivered' and is_late is not null
+  - name: average_delivery_days
+    definition: Average days from purchase to delivery, delivered orders only.
+    sql: avg(delivery_days)
+    table: marts.fct_orders
+    filter: status = 'delivered'
+  - name: average_order_value
+    definition: Average revenue per delivered order.
+    sql: avg(revenue_brl)
+    table: marts.fct_orders
+    filter: status = 'delivered'
+  - name: repeat_customer_rate
+    definition: Share of customers with more than one order.
+    sql: avg(case when is_repeat then 1.0 else 0.0 end)
+    table: marts.dim_customers
+  - name: average_review_score
+    definition: Average review score from 1 to 5, reviewed orders only.
+    sql: avg(review_score)
+    table: marts.fct_orders
+    filter: review_score is not null

@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Data exactly as loaded by the ingestion scripts (all columns are text, except fx_rates).
+    schema: raw
+    tables:
+      - name: orders
+      - name: order_items
+      - name: order_payments
+      - name: order_reviews
+      - name: customers
+      - name: sellers
+      - name: products
+      - name: product_category_name_translation
+      - name: geolocation
+      - name: fx_rates
+        description: Daily BRL to USD rates from the Frankfurter API. No rows for weekends and holidays.

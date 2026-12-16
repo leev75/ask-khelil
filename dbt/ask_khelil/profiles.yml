@@ -1,0 +1,9 @@
+# Where dbt builds the models. Run dbt from the repo root (see README), so this
+# path is the same warehouse file the ingestion scripts write to.
+ask_khelil:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', 'data/warehouse.duckdb') }}"
+      threads: 4

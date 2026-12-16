@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_fx_daily
+    description: One BRL to USD rate for every day; weekends and holidays use the last known rate.
+    columns:
+      - name: rate_date
+        data_tests: [unique, not_null]
+      - name: brl_to_usd
+        data_tests: [not_null]
+  - name: int_order_revenue
+    description: Revenue per order (items + freight) in BRL and USD, plus payment totals.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: int_order_delivery
+    description: Delivery time in days and whether the order arrived late.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: int_customer_orders
+    description: Each order with the real customer and the order's number for that customer.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+  - name: int_order_reviews
+    description: The latest review per order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
