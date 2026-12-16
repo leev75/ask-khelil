@@ -17,7 +17,7 @@ docs:       ## open the dbt docs website with the lineage graph
 	uv run dbt docs generate $(DBT_DIRS)
 	uv run dbt docs serve $(DBT_DIRS)
 
-pipeline:   ## ingest, then build and test the dbt models
+pipeline:   ## run the whole Prefect flow once: download, ingest, dbt build, export demo DB
 	uv run python orchestration/flows.py
 
 app:        ## start the chat app on http://localhost:8501

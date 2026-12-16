@@ -21,3 +21,10 @@ jobs:
       - run: uv run python ingestion/ingest_csv.py
       - run: uv run python ingestion/ingest_fx.py
       - run: uv run dbt build --project-dir dbt/ask_khelil --profiles-dir dbt/ask_khelil
+
+  docker:
+    # Checks that the image still builds.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build

@@ -2,7 +2,7 @@
 
 **An AI data analyst for an online marketplace.** Ask a business question in plain English, and the agent writes SQL, runs it on a clean, tested warehouse, draws a chart and explains the answer, always showing the SQL it used.
 
-> Status: in progress. Phases 0 to 2 done: raw data loaded, cleaned and modelled with dbt (20 models, 64 data tests passing). Demo link, results and diagrams will be added as each phase ships.
+> Status: in progress. Phases 0 to 3 done: data loaded, modelled and tested with dbt, orchestrated with Prefect and running in Docker. Demo link, results and diagrams will be added as each phase ships.
 
 ## The business problem
 
@@ -33,6 +33,18 @@ uv run python ingestion/ingest_fx.py        # load daily BRL to USD rates
 uv run dbt build --project-dir dbt/ask_khelil --profiles-dir dbt/ask_khelil   # clean, model and test
 uv run pytest                               # run the tests
 ```
+
+### Or run everything with Docker
+
+With [Docker Desktop](https://www.docker.com/products/docker-desktop/) running:
+
+```bash
+docker compose up --build
+```
+
+This starts the Prefect dashboard at http://localhost:4200 and a worker that runs the whole pipeline once (download, load, `dbt build`, export the demo database), then again every day at 06:00 UTC. The warehouse files appear in your `data/` folder. Stop it with `Ctrl+C`, then `docker compose down`.
+
+Without Docker, `uv run python orchestration/flows.py` runs the same pipeline once.
 
 Copy `.env.example` to `.env` and add your free API keys when you reach the agent phase. On macOS or Linux, `make setup`, `make test` and the other `make` targets do the same steps.
 
