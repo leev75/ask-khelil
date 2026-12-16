@@ -21,12 +21,17 @@ The whole stack is free: open-source tools and free LLM tiers (Groq, Google Gemi
 
 ## Run it yourself
 
+You need [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/getting-started/installation/) (installs Python and all packages) and, from Phase 3 on, [Docker Desktop](https://www.docker.com/products/docker-desktop/). All free.
+
 ```bash
-cp .env.example .env   # add your free API keys
-make setup             # install and download the data
-make pipeline          # build the warehouse
-make app               # open http://localhost:8501
+git clone https://github.com/leev75/ask-khelil.git
+cd ask-khelil
+uv sync                                     # install Python packages
+uv run python ingestion/download_data.py    # download the Olist data (about 45 MB)
+uv run pytest                               # run the tests
 ```
+
+Copy `.env.example` to `.env` and add your free API keys when you reach the agent phase. On macOS or Linux, `make setup`, `make test` and the other `make` targets do the same steps.
 
 ## Repo layout
 
