@@ -10,6 +10,7 @@ download the zip by hand from Kaggle and run:
 from __future__ import annotations
 
 import argparse
+import csv
 import shutil
 import sys
 import zipfile
@@ -37,9 +38,10 @@ def missing_files(folder: Path) -> list[str]:
 
 
 def count_rows(csv_path: Path) -> int:
-    """Count data rows (lines minus the header) without loading the file."""
-    with csv_path.open("rb") as f:
-        return max(sum(1 for _ in f) - 1, 0)
+    """Count data rows, minus the header. Uses the csv module because some review
+    comments contain line breaks, so counting lines would overcount."""
+    with csv_path.open(newline="", encoding="utf-8") as f:
+        return max(sum(1 for _ in csv.reader(f)) - 1, 0)
 
 
 def copy_csvs(source: Path, target: Path) -> None:
