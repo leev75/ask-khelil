@@ -20,7 +20,7 @@ from pathlib import Path
 
 os.environ.setdefault("PREFECT_SERVER_ANALYTICS_ENABLED", "false")
 
-from prefect import flow, get_run_logger, task
+from prefect import flow, task
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -78,7 +78,6 @@ def export_demo_db(warehouse: Path, demo_db: Path) -> None:
     """Copy only the marts tables into a small file for the public demo app."""
     import duckdb
 
-    logger = get_run_logger()
     demo_db.parent.mkdir(parents=True, exist_ok=True)
     tmp = demo_db.with_suffix(".tmp")
     tmp.unlink(missing_ok=True)
@@ -98,7 +97,7 @@ def export_demo_db(warehouse: Path, demo_db: Path) -> None:
     finally:
         con.close()
     tmp.replace(demo_db)
-    logger.info("Exported %d marts tables to %s", len(tables), demo_db)
+    print(f"Exported {len(tables)} marts tables to {demo_db}")
 
 
 @flow(name="daily_pipeline", log_prints=True)
