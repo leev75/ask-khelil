@@ -1,16 +1,18 @@
-# Pipeline animation
+# Ask Khelil videos
 
-A one-minute animated walkthrough of the Ask Khelil data pipeline, written in Python with [Manim](https://www.manim.community/) (free and open source). Everything on screen is drawn from code, so the video can be re-rendered whenever a new phase lands.
+Two animated videos: a 1:44 overview of the whole project (all 8 phases), and a one-minute walkthrough of the data pipeline. Both are written in Python with [Manim](https://www.manim.community/) (free and open source). Everything on screen is drawn from code, so the videos can be re-rendered whenever a new phase lands.
 
 | File | What it is |
 | --- | --- |
+| `overview.py` | The whole project: the problem, the design and all 8 phases (`ProjectOverview`) |
+| `ask_khelil_overview.mp4` | Rendered overview with voiceover, 1920x1080, 30 fps, about 1:44 |
 | `pipeline.py` | The animation source: `PipelineVideo` (full video) and `PipelineLoop` (README banner) |
 | `ask_khelil_pipeline.mp4` | Rendered video with voiceover, 1920x1080, 30 fps, about 61 seconds |
 | `pipeline.gif` | Seamless 4-second loop used at the top of the main README |
-| `voiceover.py` | Makes the voiceover track with Kokoro, a free voice that runs on your computer |
+| `voiceover.py` | Makes the voiceover for either video: a free ready-made voice (Kokoro) or your own cloned voice (Chatterbox) |
 | `voiceover.md` | The voiceover lines with timings, for captions or to record your own voice |
 
-## What the video shows
+## What the pipeline video shows
 
 1. **Title** (0:00): Ask Khelil, and the four stages of the project.
 2. **Phase 1, ingestion** (0:06): 9 Olist CSV files and the Frankfurter BRL to USD API load into DuckDB's `raw` schema; 99,441 orders. Full refresh is idempotent; FX loads only new dates.
@@ -24,7 +26,10 @@ A one-minute animated walkthrough of the Ask Khelil data pipeline, written in Py
 Manim needs [FFmpeg](https://ffmpeg.org/) and, on Linux, the Pango headers (`sudo apt install libpango1.0-dev pkg-config`). On macOS and Windows the Manim install guide covers it. No LaTeX is needed. Run from the repo root:
 
 ```bash
-# full video, 1080p 60 fps (about 1.5 minutes to render)
+# overview video
+uv run --with manim manim -qh docs/animation/overview.py ProjectOverview
+
+# pipeline video, 1080p 60 fps (about 1.5 minutes to render)
 uv run --with manim manim -qh docs/animation/pipeline.py PipelineVideo
 
 # re-encode so every player can open it (Windows players can show a green screen otherwise)
