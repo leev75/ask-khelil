@@ -1,6 +1,6 @@
 # Voiceover script and captions
 
-The video in this folder already has this voiceover, made with the free Kokoro voice by `voiceover.py`. To record your own voice instead, read these lines at a calm pace; each one fits its time slot. They also work as captions on LinkedIn.
+The videos in this folder use this voiceover in my own cloned voice, made by `voiceover.py --engine clone` from a 20-second recording. To record your own voice instead, read these lines at a calm pace; each one fits its time slot. They also work as captions on LinkedIn.
 
 | Time | Line |
 | --- | --- |

@@ -5,9 +5,9 @@ Two animated videos: a 1:44 overview of the whole project (all 8 phases), and a 
 | File | What it is |
 | --- | --- |
 | `overview.py` | The whole project: the problem, the design and all 8 phases (`ProjectOverview`) |
-| `ask_khelil_overview.mp4` | Rendered overview with voiceover, 1920x1080, 30 fps, about 1:44 |
+| `ask_khelil_overview.mp4` | Rendered overview with voiceover in my cloned voice, 1920x1080, 30 fps, about 1:44 |
 | `pipeline.py` | The animation source: `PipelineVideo` (full video) and `PipelineLoop` (README banner) |
-| `ask_khelil_pipeline.mp4` | Rendered video with voiceover, 1920x1080, 30 fps, about 61 seconds |
+| `ask_khelil_pipeline.mp4` | Rendered video with voiceover in my cloned voice, 1920x1080, 30 fps, about 61 seconds |
 | `pipeline.gif` | Seamless 4-second loop used at the top of the main README |
 | `voiceover.py` | Makes the voiceover for either video: a free ready-made voice (Kokoro) or your own cloned voice (Chatterbox) |
 | `voiceover.md` | The voiceover lines with timings, for captions or to record your own voice |
