@@ -1,10 +1,8 @@
 # Ask Khelil
 
-![Ask Khelil pipeline: sources, DuckDB, dbt, marts, AI agent](docs/animation/pipeline.gif)
-
 **An AI data analyst for an online marketplace.** Ask a business question in plain English, and the agent writes SQL, runs it on a clean, tested warehouse, draws a chart and explains the answer, always showing the SQL it used.
 
-> Status: in progress. Phases 0 to 3 done: data loaded, modelled and tested with dbt, orchestrated with Prefect and running in Docker. Demo link, results and diagrams will be added as each phase ships. Watch the [one-minute pipeline video](docs/animation/ask_khelil_pipeline.mp4) ([how it's made](docs/animation/)).
+> Status: in progress. Phases 0 to 3 done: data loaded, modelled and tested with dbt, orchestrated with Prefect and running in Docker. Demo link, results and diagrams will be added as each phase ships.
 
 ## The business problem
 

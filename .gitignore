@@ -20,5 +20,3 @@ dbt/**/dbt_packages/
 dbt/**/logs/
 *.tmp
 
-# Manim render output (docs/animation)
-media/
